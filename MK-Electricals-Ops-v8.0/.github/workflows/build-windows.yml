@@ -1,0 +1,32 @@
+name: Build Windows Desktop App (.exe)
+on:
+  workflow_dispatch:
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate project root
+        shell: bash
+        run: |
+          ZIP=$(ls *.zip 2>/dev/null | head -1 || true)
+          if [ -n "$ZIP" ]; then
+            unzip -q "$ZIP" -d work
+            echo "ROOT=work/MK-Electricals-Ops-source" >> "$GITHUB_ENV"
+          else
+            echo "ROOT=." >> "$GITHUB_ENV"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Electron dependencies
+        working-directory: ${{ env.ROOT }}/desktop
+        run: npm install
+      - name: Build Windows Installer (.exe) & Portable (.exe)
+        working-directory: ${{ env.ROOT }}/desktop
+        run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MK-Electricals-Ops-Windows-EXE
+          path: |
+            ${{ env.ROOT }}/desktop/dist/*.exe

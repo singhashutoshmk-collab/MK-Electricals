@@ -1,0 +1,2 @@
+package android.location;
+import android.os.Looper;public class LocationManager{public static final String GPS_PROVIDER="gps",NETWORK_PROVIDER="network";public boolean isProviderEnabled(String p){return true;}public void requestLocationUpdates(String p,long t,float d,LocationListener l,Looper lp){}public Location getLastKnownLocation(String p){return null;}public void removeUpdates(LocationListener l){}}

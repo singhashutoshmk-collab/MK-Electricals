@@ -1,0 +1,40 @@
+name: Build Android app
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the project (a zip in the main folder, or the project files themselves)
+        run: |
+          ZIP=$(ls *.zip 2>/dev/null | head -1 || true)
+          if [ -n "$ZIP" ]; then unzip -q "$ZIP" -d work; echo "ROOT=work/MK-Electricals-Ops-source" >> "$GITHUB_ENV"; else echo "ROOT=." >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install the Android parts needed
+        run: yes | sdkmanager "platforms;android-36" "build-tools;35.0.0" > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build (signed if mk-new-release.p12 and the KEYSTORE_PASSWORD secret exist, otherwise a test build)
+        working-directory: ${{ env.ROOT }}/android
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -f "$GITHUB_WORKSPACE/mk-new-release.p12" ] && [ -n "$KS_PASS" ]; then
+            export MK_KS_PATH="$GITHUB_WORKSPACE/mk-new-release.p12"
+            export MK_KS_PASS="$KS_PASS"
+            gradle --no-daemon assembleRelease bundleRelease
+          else
+            gradle --no-daemon assembleDebug
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MK-Electricals-Ops-android
+          path: |
+            ${{ env.ROOT }}/android/app/build/outputs/apk/**/*.apk
+            ${{ env.ROOT }}/android/app/build/outputs/bundle/**/*.aab

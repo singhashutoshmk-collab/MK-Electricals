@@ -1,0 +1,63 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mkelectricals.ops'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.mkelectricals.ops'
+        minSdk 24
+        targetSdk 36
+        versionCode 49
+        versionName '8.0'
+    }
+
+    signingConfigs {
+        release {
+            def sp = new Properties()
+            def hf = new File(System.getProperty('user.home') ?: '', '.mk-sign.properties')
+            def sf = rootProject.file('local.sign.properties')
+            def chosen = sf.exists() ? sf : (hf.exists() ? hf : null)
+            if (chosen != null) { chosen.withInputStream { sp.load(it) } }
+            def kp = sp.getProperty('path') ?: System.getenv('MK_KS_PATH')
+            def pw = sp.getProperty('pass') ?: System.getenv('MK_KS_PASS')
+            if (kp && pw) {
+                storeFile file(kp)
+                storePassword pw
+                keyAlias 'mk'
+                keyPassword pw
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (signingConfigs.release.storeFile != null) { signingConfig signingConfigs.release }
+        }
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile != null) { signingConfig signingConfigs.release }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main { assets.srcDirs = ['../../app/assets'] }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+}

@@ -1,0 +1,87 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "meta": {
+      "ownerUid": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+      }
+    },
+    "members": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('meta/ownerUid').val() === auth.uid"
+      }
+    },
+    "d": {
+      ".read": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)",
+      "users": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || (root.child('members').child(auth.uid).val() === true && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid && newData.child('role').val() === data.child('role').val()))"
+        }
+      },
+      "sites": {
+        "$id": {
+          ".write": "auth != null && root.child('meta/ownerUid').val() === auth.uid"
+        }
+      },
+      "att": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || (root.child('members').child(auth.uid).val() === true && (root.child('d/users').child(newData.child('uid').val()).child('uid').val() === auth.uid || root.child('d/users').child(data.child('uid').val()).child('uid').val() === auth.uid)))"
+        }
+      },
+      "tasks": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "mats": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "tools": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "surveys": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "disp": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "appr": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "notifs": {
+        "$id": {
+          ".write": "auth != null && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+        }
+      },
+      "cfg": {
+        "$id": {
+          ".write": "auth != null && root.child('meta/ownerUid').val() === auth.uid"
+        }
+      }
+    },
+    "pos": {
+      ".read": "auth != null && root.child('meta/ownerUid').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (root.child('meta/ownerUid').val() === auth.uid || root.child('members').child(auth.uid).val() === true)"
+      }
+    },
+    "o": {
+      ".read": "auth != null && root.child('meta/ownerUid').val() === auth.uid",
+      ".write": "auth != null && root.child('meta/ownerUid').val() === auth.uid"
+    }
+  }
+}

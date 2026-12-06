@@ -1,0 +1,88 @@
+{
+  "name": "mk-electricals-ops-desktop",
+  "version": "8.0.0",
+  "description": "M.K. Electricals Ops \u2014 Cross-Platform Desktop (Windows & Ubuntu Linux) GST Accounting & Site Operations",
+  "main": "main.js",
+  "author": "M.K. Electricals, Pune",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable",
+    "build:linux": "electron-builder --linux deb AppImage",
+    "build:all": "electron-builder --win nsis portable --linux deb AppImage"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mkelectricals.ops.desktop",
+    "productName": "MK Electricals Ops",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.ico",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../app/assets",
+        "to": "webapp"
+      }
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MK Electricals Ops"
+    },
+    "linux": {
+      "icon": "icon.png",
+      "category": "Office",
+      "maintainer": "M.K. Electricals <mukesh@mkelectricals.in>",
+      "vendor": "M.K. Electricals, Pune",
+      "synopsis": "M.K. Electricals Ops \u2014 GST Accounting & Site Operations",
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "desktop": {
+        "Name": "MK Electricals Ops",
+        "Comment": "GST Accounting, Site Operations & Electrical BOQ Suite",
+        "Categories": "Office;Finance;"
+      }
+    }
+  },
+  "homepage": "https://mkelectricals.in"
+}

@@ -1,0 +1,10 @@
+.gradle/
+build/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+*.p12
+*.jks
+local.sign.properties
+.env
